@@ -1,0 +1,35 @@
+{
+  "license": "Unsplash License (https://unsplash.com/license)",
+  "images": {
+    "accommodation": {
+      "photo": "https://unsplash.com/photos/a-cozy-bedroom-with-a-king-size-bed-and-blue-accents-A0-Gkbema_w",
+      "author": "Andrea Davis",
+      "download": "https://images.unsplash.com/photo-1770232274485-b35ee5092cbe"
+    },
+    "bitcoin": {
+      "photo": "https://unsplash.com/photos/a-bitcoin-sitting-on-top-of-a-computer-keyboard-ISo9i7TGfq4",
+      "author": "Kanchanara",
+      "download": "https://images.unsplash.com/photo-1630393690548-534dad2cd722"
+    },
+    "food_drink": {
+      "photo": "https://unsplash.com/photos/modern-cafe-interior-with-wooden-tables-and-chairs-CSb5RX-shH8",
+      "author": "Thoriq Shobih",
+      "download": "https://images.unsplash.com/photo-1760431194370-48fe900d09f7"
+    },
+    "other": {
+      "photo": "https://unsplash.com/photos/row-of-colorful-shops-and-buildings-on-a-street-_rXKmPvLomY",
+      "author": "Adrien Olichon",
+      "download": "https://images.unsplash.com/photo-1770910195627-0d1bbde30b9a"
+    },
+    "retail": {
+      "photo": "https://unsplash.com/photos/a-store-filled-with-lots-of-shelves-filled-with-items-Maz8h2PRWVw",
+      "author": "Taylor Heery",
+      "download": "https://images.unsplash.com/photo-1701485509508-58d495844f45"
+    },
+    "services": {
+      "photo": "https://unsplash.com/photos/a-cluttered-workbench-with-tools-and-supplies-glw-aJb71T8",
+      "author": "Dave Meckler",
+      "download": "https://images.unsplash.com/photo-1773517458905-e58b5ee7cc86"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabase.js";
+import { supabase, supabaseUrl } from "../lib/supabase.js";
 import type {
   AdminLocationReport,
   CreateLocationInput,
@@ -15,6 +15,7 @@ import type {
 import type { DbService, LocationQuery } from "./db.js";
 import { createDefaultNickname } from "../domain/userDefaults.js";
 import { CheckInError, checkInEligibility, type CheckInPosition, type LocationCheckIn } from "../domain/checkIn.js";
+import { categoryImageUrl } from "../domain/categoryImages.js";
 
 type UserRow = {
   id: number;
@@ -573,7 +574,7 @@ export class SupabaseDbService implements DbService {
           category: input.category,
           main_category: input.mainCategory,
           website: input.websiteUrl,
-          image_url: input.imageUrl,
+          image_url: input.imageUrl ?? categoryImageUrl(supabaseUrl, input.mainCategory),
           opening_hours: input.schedules,
           is_approved: AUTO_APPROVE_LOCATIONS,
           bitcoin: true,
