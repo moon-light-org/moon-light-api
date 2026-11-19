@@ -43,6 +43,12 @@ export type Location = {
   created_at: string;
 };
 
+export type HomePlace = Location & {
+  distance_km: number | null;
+  checkin_count: number;
+  review_count: number;
+};
+
 export type CreateUserInput = {
   telegramId: string;
   firstName: string;

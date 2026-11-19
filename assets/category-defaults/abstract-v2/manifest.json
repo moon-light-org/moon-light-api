@@ -1,0 +1,14 @@
+{
+  "source": "OpenAI built-in image generation",
+  "purpose": "Generic default artwork for MoonLight's six main place categories",
+  "style": "Minimal abstract matte paper and clay forms, 3:2 landscape",
+  "categories": [
+    "accommodation",
+    "bitcoin",
+    "food_drink",
+    "other",
+    "retail",
+    "services"
+  ],
+  "prompt": "Create a polished minimal abstract editorial illustration for the category. Landscape 3:2, full bleed, central visual interest, generous negative space. Soft matte 3D paper and clay forms, pale warm ivory, deep midnight navy, powder blue, muted periwinkle, subtle coral. No people, photos, logos, text, letters, numbers, watermarks, UI, or borders."
+}

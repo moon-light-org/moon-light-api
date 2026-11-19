@@ -7,6 +7,7 @@ import type {
   CreateLocationReviewInput,
   CreateUserInput,
   Location,
+  HomePlace,
   LocationPhoto,
   LocationReport,
   LocationReview,
@@ -16,6 +17,7 @@ import type { DbService, LocationQuery } from "./db.js";
 import { createDefaultNickname } from "../domain/userDefaults.js";
 import { CheckInError, checkInEligibility, type CheckInPosition, type LocationCheckIn } from "../domain/checkIn.js";
 import { categoryImageUrl } from "../domain/categoryImages.js";
+import { distanceKm } from "../domain/homeRecommendations.js";
 
 type UserRow = {
   id: number;
@@ -95,6 +97,12 @@ const AUTO_APPROVE_LOCATIONS = process.env.AUTO_APPROVE_LOCATIONS === "true";
 const LOCATION_PHOTO_BUCKET = process.env.LOCATION_PHOTO_BUCKET ?? "location-photos";
 const MAX_UPLOAD_BYTES = 1024 * 1024;
 const LOCATION_SELECT = "id, created_by_user_id, btcmap_id, osm_type, osm_id, name, description, lat, lon, category, main_category, addr_city, addr_postcode, addr_street, addr_housenumber, full_address, phone, website, image_url, opening_hours, bitcoin, lightning, raw_json, is_approved, created_at";
+const HOME_SELECT = `${LOCATION_SELECT}, location_checkins(count), location_reviews(count)`;
+
+type HomeLocationRow = LocationRow & {
+  location_checkins?: { count: number }[];
+  location_reviews?: { count: number }[];
+};
 
 type ErrorWithDetails = {
   message?: unknown;
@@ -438,6 +446,36 @@ export class SupabaseDbService implements DbService {
 
   async listAllLocations(query?: LocationQuery): Promise<Location[]> {
     return this.listLocationsByApproval(null, query);
+  }
+
+  async listHomePlaces(center: { latitude: number; longitude: number } | null): Promise<HomePlace[]> {
+    const radii = center ? [0.1, 0.5, 2, 10, 180] : [180];
+    let rows: HomeLocationRow[] = [];
+    for (const radius of radii) {
+      let request = supabase.from("places").select(HOME_SELECT).eq("is_approved", true)
+        .order("created_at", { ascending: false }).limit(1000);
+      if (center) {
+        request = request.gte("lat", Math.max(-90, center.latitude - radius))
+          .lte("lat", Math.min(90, center.latitude + radius));
+        const lonRadius = Math.min(180, radius / Math.max(0.2, Math.cos(center.latitude * Math.PI / 180)));
+        if (center.longitude - lonRadius >= -180 && center.longitude + lonRadius <= 180) {
+          request = request.gte("lon", center.longitude - lonRadius).lte("lon", center.longitude + lonRadius);
+        }
+      }
+      const { data, error } = await request;
+      if (error) throw error;
+      rows = (data ?? []) as HomeLocationRow[];
+      if (!center || rows.length >= 200 || radius === 180) break;
+    }
+    return rows.map((row) => {
+      const location = mapLocation(row);
+      return {
+        ...location,
+        distance_km: center ? Math.round(distanceKm(center, location) * 10) / 10 : null,
+        checkin_count: row.location_checkins?.[0]?.count ?? 0,
+        review_count: row.location_reviews?.[0]?.count ?? 0,
+      };
+    }).sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity)).slice(0, 200);
   }
 
   async hasPendingLocationForUser(telegramId: string): Promise<boolean> {

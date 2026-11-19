@@ -3,6 +3,7 @@ import cors from "cors";
 import { softTelegramAuth } from "./middleware/telegramAuth.js";
 import { createUsersRouter } from "./api/routes/users.js";
 import { createLocationsRouter } from "./api/routes/locations.js";
+import { createHomeRouter } from "./api/routes/home.js";
 import { createAdminRouter } from "./api/routes/admin.js";
 import type { DbService } from "./services/db.js";
 
@@ -18,6 +19,7 @@ export function createApp(db: DbService) {
 
   app.use("/api/users", createUsersRouter(db));
   app.use("/api/locations", createLocationsRouter(db));
+  app.use("/api/home", createHomeRouter(db));
   app.use("/api/admin", createAdminRouter(db));
 
   return app;
