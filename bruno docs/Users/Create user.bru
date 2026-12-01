@@ -1,0 +1,23 @@
+meta {
+  name: Create user
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "nickname": "Moon Explorer",
+    "avatarUrl": null
+  }
+}

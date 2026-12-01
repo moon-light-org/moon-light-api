@@ -1,0 +1,15 @@
+meta {
+  name: List locations
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/admin/locations?limit=20
+  body: none
+  auth: none
+}
+
+headers {
+  x-telegram-init-data: {{telegramInitData}}
+}

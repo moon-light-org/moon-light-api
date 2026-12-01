@@ -1,0 +1,15 @@
+meta {
+  name: Get home
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/home?lat={{latitude}}&lon={{longitude}}
+  body: none
+  auth: none
+}
+
+docs {
+  lat and lon are optional. Without them, the API uses supported IP geolocation headers or general suggestions.
+}

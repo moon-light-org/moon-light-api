@@ -1,0 +1,15 @@
+meta {
+  name: List location reviews
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/locations/{{locationId}}/reviews
+  body: none
+  auth: none
+}
+
+headers {
+  x-telegram-init-data: {{telegramInitData}}
+}

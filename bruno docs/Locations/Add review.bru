@@ -1,0 +1,29 @@
+meta {
+  name: Add review
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/locations/{{locationId}}/reviews
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "paymentStatus": "lightning",
+    "wallet": "phoenix",
+    "rating": 3,
+    "text": "Friendly staff and easy payment."
+  }
+}
+
+docs {
+  Requires a registered Telegram user. rating is 0-3. paymentStatus: lightning, btc_only, neither. See src/domain/types.ts for wallet values.
+}

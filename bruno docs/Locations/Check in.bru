@@ -1,0 +1,28 @@
+meta {
+  name: Check in
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/locations/{{locationId}}/check-ins
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "latitude": {{latitude}},
+    "longitude": {{longitude}},
+    "accuracyMeters": 10
+  }
+}
+
+docs {
+  Use your actual position near the selected location. accuracyMeters is required; use null if unavailable. Check-in eligibility also depends on distance and accuracy.
+}

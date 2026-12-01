@@ -1,0 +1,27 @@
+meta {
+  name: Report location
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/locations/{{locationId}}/reports
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "reasons": ["no_lightning_or_btc"],
+    "text": "Payment option could not be confirmed."
+  }
+}
+
+docs {
+  Requires a registered Telegram user. reasons: missing, no_lightning_or_btc, illegal_service, poor_service, other.
+}

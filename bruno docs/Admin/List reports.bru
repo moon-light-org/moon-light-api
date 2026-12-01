@@ -1,0 +1,15 @@
+meta {
+  name: List reports
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/admin/reports
+  body: none
+  auth: none
+}
+
+headers {
+  x-telegram-init-data: {{telegramInitData}}
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Update member role
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/members/{{userId}}/role
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "role": "user"
+  }
+}
+
+docs {
+  role must be admin or user. Set userId to the database user ID, not the Telegram ID.
+}

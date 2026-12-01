@@ -1,0 +1,15 @@
+meta {
+  name: Get first check-in
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/home/first-check-in?lat={{latitude}}&lon={{longitude}}&offset=0
+  body: none
+  auth: none
+}
+
+docs {
+  Returns up to 20 places. Use nextOffset from the response to fetch the next page.
+}

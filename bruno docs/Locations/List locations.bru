@@ -1,0 +1,15 @@
+meta {
+  name: List locations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/locations?limit=20
+  body: none
+  auth: none
+}
+
+docs {
+  Optional query parameters: q, minLat, minLon, maxLat, maxLon, limit. Supply all four bounds for a bounding-box search.
+}

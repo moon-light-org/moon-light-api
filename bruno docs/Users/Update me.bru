@@ -1,0 +1,23 @@
+meta {
+  name: Update me
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+body:json {
+  {
+    "nickname": "Moon Explorer",
+    "avatarUrl": null
+  }
+}

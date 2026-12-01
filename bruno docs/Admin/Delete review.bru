@@ -1,0 +1,19 @@
+meta {
+  name: Delete review
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/reviews/{{reviewId}}
+  body: none
+  auth: none
+}
+
+headers {
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+docs {
+  Permanently deletes the selected review. Set reviewId carefully before sending.
+}

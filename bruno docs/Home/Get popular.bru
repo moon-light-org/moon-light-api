@@ -1,0 +1,15 @@
+meta {
+  name: Get popular
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/home/popular?lat={{latitude}}&lon={{longitude}}&offset=0
+  body: none
+  auth: none
+}
+
+docs {
+  Returns up to 20 places. Use nextOffset from the response to fetch the next page.
+}

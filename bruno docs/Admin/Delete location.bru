@@ -1,0 +1,19 @@
+meta {
+  name: Delete location
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/locations/{{locationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  x-telegram-init-data: {{telegramInitData}}
+}
+
+docs {
+  Permanently deletes the selected location. Set locationId carefully before sending.
+}
