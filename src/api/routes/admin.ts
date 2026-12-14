@@ -73,9 +73,25 @@ export function createAdminRouter(db: DbService) {
     }
   });
 
+  router.use(createModerationRouter(db));
+  return router;
+}
+
+// Both entry points authenticate before mounting these operations.
+export function createModerationRouter(db: DbService) {
+  const router = Router();
+  router.use((req, res, next) => {
+    const { offset } = req.query;
+    if (offset !== undefined && (typeof offset !== "string" || !/^\d{1,8}$/.test(offset))) {
+      res.status(400).json({ error: "Invalid offset." });
+      return;
+    }
+    if (offset !== undefined) res.locals.offset = Number(offset);
+    next();
+  });
   router.get("/members", async (_req, res) => {
     try {
-      const users = await db.listUsers();
+      const users = await db.listUsers(res.locals.offset);
       res.json(users);
     } catch (error) {
       const message = getErrorMessage(error, "Failed to fetch members");
@@ -85,7 +101,7 @@ export function createAdminRouter(db: DbService) {
 
   router.get("/reports", async (_req, res) => {
     try {
-      const reports = await db.listLocationReports();
+      const reports = await db.listLocationReports(res.locals.offset);
       res.json(reports);
     } catch (error) {
       const message = getErrorMessage(error, "Failed to fetch reports");
@@ -110,6 +126,7 @@ export function createAdminRouter(db: DbService) {
     try {
       const limit = toFiniteNumber(req.query.limit);
       const locations = await db.listAllLocations(
+        res.locals.offset !== undefined ? { offset: res.locals.offset, pending: req.query.pending === "true" } :
         limit !== null ? { limit: Math.max(1, Math.trunc(limit)) } : undefined
       );
       res.json(locations);
@@ -122,7 +139,7 @@ export function createAdminRouter(db: DbService) {
   router.get("/locations/:locationId/reviews", async (req, res) => {
     try {
       const locationId = parseId(req.params.locationId, "location id");
-      const reviews = await db.listLocationReviews(locationId);
+      const reviews = await db.listLocationReviews(locationId, res.locals.offset);
       res.json(reviews);
     } catch (error) {
       const message = getErrorMessage(error, "Failed to fetch reviews");

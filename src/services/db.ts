@@ -23,6 +23,8 @@ export type LocationQuery = {
   };
   search?: string;
   limit?: number;
+  offset?: number;
+  pending?: boolean;
 };
 
 export const activityTypes = ["checkins", "reviews", "location_requests", "location_reports"] as const;
@@ -45,20 +47,21 @@ export interface DbService {
   createUser(input: CreateUserInput): Promise<UserProfile>;
   getUserByTelegramId(telegramId: string): Promise<UserProfile | null>;
   updateUserProfile(input: CreateUserInput): Promise<UserProfile>;
-  listUsers(): Promise<UserProfile[]>;
+  listUsers(offset?: number): Promise<UserProfile[]>;
   updateUserRole(userId: number, role: "admin" | "user"): Promise<UserProfile>;
   listApprovedLocations(query?: LocationQuery): Promise<Location[]>;
   listAllLocations(query?: LocationQuery): Promise<Location[]>;
   listHomePlaces(center: { latitude: number; longitude: number } | null): Promise<HomePlace[]>;
   hasPendingLocationForUser(telegramId: string): Promise<boolean>;
   createLocation(input: CreateLocationInput): Promise<Location>;
+  approveLocation(locationId: number): Promise<boolean>;
   deleteLocationById(locationId: number): Promise<void>;
   listLocationPhotos(locationId: number): Promise<LocationPhoto[]>;
   addLocationPhoto(input: CreateLocationPhotoInput): Promise<LocationPhoto>;
-  listLocationReviews(locationId: number): Promise<LocationReview[]>;
+  listLocationReviews(locationId: number, offset?: number): Promise<LocationReview[]>;
   addLocationReview(input: CreateLocationReviewInput): Promise<LocationReview>;
   addLocationReport(input: CreateLocationReportInput): Promise<LocationReport>;
   createLocationCheckIn(input: CheckInPosition & { telegramId: string; locationId: number }): Promise<LocationCheckIn>;
-  listLocationReports(): Promise<AdminLocationReport[]>;
+  listLocationReports(offset?: number): Promise<AdminLocationReport[]>;
   deleteLocationReviewById(reviewId: number): Promise<void>;
 }

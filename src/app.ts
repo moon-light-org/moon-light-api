@@ -1,3 +1,4 @@
+import { createPortalRouter } from "./api/routes/portal.js";
 import express from "express";
 import cors from "cors";
 import { softTelegramAuth } from "./middleware/telegramAuth.js";
@@ -11,6 +12,7 @@ export function createApp(db: DbService) {
   const app = express();
   app.use(cors());
   app.use(express.json());
+  app.use("/api/portal", createPortalRouter(db));
   app.use(softTelegramAuth);
 
   app.get("/health", (_req, res) => {

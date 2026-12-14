@@ -440,11 +440,13 @@ export class SupabaseDbService implements DbService {
     return this.createUser(input);
   }
 
-  async listUsers(): Promise<UserProfile[]> {
-    const { data, error } = await supabase
+  async listUsers(offset?: number): Promise<UserProfile[]> {
+    const request = supabase
       .from("users")
       .select("id, telegram_id, nickname, avatar_url, role, created_at")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (offset !== undefined) request.range(offset, offset + 49);
+    const { data, error } = await request;
     if (error) {
       throw error;
     }
@@ -469,7 +471,7 @@ export class SupabaseDbService implements DbService {
   }
 
   async listAllLocations(query?: LocationQuery): Promise<Location[]> {
-    return this.listLocationsByApproval(null, query);
+    return this.listLocationsByApproval(query?.pending ? false : null, query);
   }
 
   async listHomePlaces(center: { latitude: number; longitude: number } | null): Promise<HomePlace[]> {
@@ -538,7 +540,8 @@ export class SupabaseDbService implements DbService {
         .lte("lon", query.bbox.maxLon);
     }
 
-    request = request.order("created_at", { ascending: false });
+    request = request.order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (query?.offset !== undefined) request = request.range(query.offset, query.offset + 49);
 
     if (query?.limit && Number.isFinite(query.limit) && query.limit > 0) {
       request = request.limit(Math.min(query.limit, 200));
@@ -655,6 +658,14 @@ export class SupabaseDbService implements DbService {
     return mapLocation(data);
   }
 
+  async approveLocation(locationId: number): Promise<boolean> {
+    const { data, error } = await supabase.from("places")
+      .update({ is_approved: true }).eq("id", locationId).eq("is_approved", false)
+      .select("id").maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  }
+
   async deleteLocationById(locationId: number): Promise<void> {
     const { error: reportsError } = await supabase
       .from("location_reports")
@@ -733,12 +744,14 @@ export class SupabaseDbService implements DbService {
     return mapLocationPhoto(data);
   }
 
-  async listLocationReviews(locationId: number): Promise<LocationReview[]> {
-    const { data, error } = await supabase
+  async listLocationReviews(locationId: number, offset?: number): Promise<LocationReview[]> {
+    const request = supabase
       .from("location_reviews")
       .select("id, source, location_id, user_id, payment_status, wallet, rating, text, created_at, users(nickname)")
       .eq("location_id", locationId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (offset !== undefined) request.range(offset, offset + 49);
+    const { data, error } = await request;
     if (error) {
       throw error;
     }
@@ -828,11 +841,13 @@ export class SupabaseDbService implements DbService {
     return mapLocationReport(data);
   }
 
-  async listLocationReports(): Promise<AdminLocationReport[]> {
-    const { data, error } = await supabase
+  async listLocationReports(offset?: number): Promise<AdminLocationReport[]> {
+    const request = supabase
       .from("location_reports")
       .select("id, location_id, user_id, reasons, text, created_at, places!inner(name)")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }).order("id", { ascending: false });
+    if (offset !== undefined) request.range(offset, offset + 49);
+    const { data, error } = await request;
     if (error) {
       throw error;
     }
