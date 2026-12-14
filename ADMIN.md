@@ -12,6 +12,6 @@ For local development start the API with `npm run dev` and run `npm run dev` in 
 
 The portal signs in at `POST /api/portal/login`. The browser holds a 30-minute bearer token in memory and drops it on sign-out or reload. Sign-out clears the browser session. The issued token remains valid until expiry or credential rotation. Failed logins are limited per IP per server process. Configure a shared limit at the gateway for multiple instances.
 
-Members supports role changes. Locations supports filtering pending submissions, approving a place, viewing and deleting reviews, and permanently deleting a place with its contributions. Reports shows submitted feedback. Each page loads 50 entries and search filters the current page.
+Members supports role changes. Locations supports filtering pending submissions, approving a place, viewing and deleting reviews, and permanently deleting a place with its contributions. Reports shows submitted feedback. Pages default to 25 entries with options for 10 or 50 and search filters the current page.
 
 The Telegram admin interface keeps its existing role check on `/api/admin`. Telegram credentials grant no access to `/api/portal`.

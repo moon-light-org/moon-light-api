@@ -12,6 +12,7 @@ process.env.BOT_TOKEN = "123:test-token";
 
 let approved = null;
 const server = createApp({
+  listPortalPage: async (...args) => ({ items: [], total: 75, args }),
   listUsers: async () => [{ id: 3 }],
   approveLocation: async (id) => { approved = id; return true; },
   getUserByTelegramId: async () => ({ role: "admin" }),
@@ -30,6 +31,12 @@ try {
   const { token } = await (await login(password)).json();
   const headers = { Authorization: "Bearer " + token };
   assert.deepEqual(await (await fetch(base + "/members", { headers })).json(), [{ id: 3 }]);
+  const page = await fetch(base + "/locations?page=3&size=10&pending=true", { headers });
+  assert.deepEqual(await page.json(), { items: [], total: 75, args: ["locations", 20, 10, true, null] });
+  const reviews = await fetch(base + "/locations/42/reviews?page=2", { headers });
+  assert.deepEqual((await reviews.json()).args, ["reviews", 25, 25, false, 42]);
+  assert.equal((await fetch(base + "/members?page=0", { headers })).status, 400);
+  assert.equal((await fetch(base + "/reports?page=1&size=500", { headers })).status, 400);
   const url = base + "/locations/42/approve";
   assert.equal((await fetch(url, { method: "PATCH", headers: { Authorization: "Bearer " + token + "x" } })).status, 401);
   assert.equal(approved, null);

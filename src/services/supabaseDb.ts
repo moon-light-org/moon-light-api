@@ -13,7 +13,7 @@ import type {
   LocationReview,
   UserProfile,
 } from "../domain/types.js";
-import type { ActivityPage, ActivityType, DbService, LocationQuery } from "./db.js";
+import type { PortalList, PortalPage, ActivityPage, ActivityType, DbService, LocationQuery } from "./db.js";
 import { createDefaultNickname } from "../domain/userDefaults.js";
 import { CheckInError, checkInEligibility, type CheckInPosition, type LocationCheckIn } from "../domain/checkIn.js";
 import { categoryImageUrl } from "../domain/categoryImages.js";
@@ -328,6 +328,41 @@ function isUniqueNicknameViolation(error: unknown): boolean {
 }
 
 export class SupabaseDbService implements DbService {
+  async listPortalPage(list: PortalList, offset: number, size: number, pending: boolean, locationId?: number): Promise<PortalPage> {
+    const tables = {
+      members: ["users", "id,nickname,role,created_at"],
+      locations: ["places", LOCATION_SELECT],
+      reports: ["location_reports", "id,location_id,user_id,reasons,text,created_at,places!inner(name)"],
+      reviews: ["location_reviews", "id,source,location_id,user_id,payment_status,wallet,rating,text,created_at,users(nickname)"],
+    } as const;
+    const [table, fields] = tables[list];
+    function query(head = false) {
+      const request = supabase.from(table).select(fields, { count: "exact", head });
+      if (list === "locations" && pending) request.eq("is_approved", false);
+      if (list === "reviews") request.eq("location_id", locationId);
+      return request;
+    }
+    const { data, count, error } = await query().order("created_at", { ascending: false })
+      .order("id", { ascending: false }).range(offset, offset + size - 1)
+      .returns<(LocationRow | AdminLocationReportRow | LocationReviewRow | UserRow)[]>();
+    // Removing the last row on a page can put its offset past the end.
+    if (error?.code === "PGRST103") {
+      const result = await query(true);
+      if (result.error) throw result.error;
+      return { items: [], total: result.count ?? 0 };
+    }
+    if (error) throw error;
+    const items = (data ?? []).map((row) => {
+      switch (list) {
+        case "locations": return mapLocation(row as LocationRow);
+        case "reports": return mapAdminLocationReport(row as AdminLocationReportRow);
+        case "reviews": return mapLocationReview(row as LocationReviewRow);
+        case "members": return row as Pick<UserProfile, "id" | "nickname" | "role" | "created_at">;
+      }
+    });
+    return { items, total: count ?? items.length };
+  }
+
   async listActivity(userId: number, type: ActivityType, offset: number, limit: number): Promise<ActivityPage> {
     const table = {
       checkins: "location_checkins", reviews: "location_reviews",

@@ -41,7 +41,14 @@ export type ActivityPage = {
   }[];
 };
 
+export type PortalList = "members" | "locations" | "reports" | "reviews";
+export type PortalPage = {
+  items: (Pick<UserProfile, "id" | "nickname" | "role" | "created_at"> | Location | AdminLocationReport | LocationReview)[];
+  total: number;
+};
+
 export interface DbService {
+  listPortalPage(list: PortalList, offset: number, size: number, pending: boolean, locationId?: number): Promise<PortalPage>;
   listActivity(userId: number, type: ActivityType, offset: number, limit: number): Promise<ActivityPage>;
   getOrCreateUser(input: CreateUserInput): Promise<UserProfile>;
   createUser(input: CreateUserInput): Promise<UserProfile>;

@@ -91,6 +91,45 @@ export function createPortalRouter(db: DbService) {
       res.status(500).json({ error: "Could not approve location." });
     }
   });
+  router.get(
+    ["/members", "/locations", "/reports", "/locations/:id/reviews"],
+    async (req, res, next) => {
+      if (req.query.page === undefined) return next();
+      const { page, size = "25" } = req.query;
+      const id = req.params.id === undefined ? undefined : Number(req.params.id);
+      if (
+        typeof page !== "string" ||
+        !/^[1-9]\d{0,6}$/.test(page) ||
+        typeof size !== "string" ||
+        !["10", "25", "50"].includes(size) ||
+        (id !== undefined && (!Number.isSafeInteger(id) || id < 1))
+      ) {
+        res.status(400).json({ error: "Invalid page, size or location." });
+        return;
+      }
+      const list =
+        id !== undefined
+          ? "reviews"
+          : req.path.startsWith("/members")
+            ? "members"
+            : req.path.startsWith("/reports")
+              ? "reports"
+              : "locations";
+      try {
+        res.json(
+          await db.listPortalPage(
+            list,
+            (Number(page) - 1) * Number(size),
+            Number(size),
+            req.query.pending === "true",
+            id,
+          ),
+        );
+      } catch {
+        res.status(500).json({ error: "Could not load this page. Try refreshing." });
+      }
+    },
+  );
   router.use(createModerationRouter(db));
   return router;
 }
