@@ -1,3 +1,4 @@
+import { publicationRoutes } from "./api/routes/publications.js";
 import { createPortalRouter } from "./api/routes/portal.js";
 import express from "express";
 import cors from "cors";
@@ -19,6 +20,7 @@ export function createApp(db: DbService) {
     res.json({ ok: true });
   });
 
+  app.use("/api", publicationRoutes(db));
   app.use("/api/users", createUsersRouter(db));
   app.use("/api/locations", createLocationsRouter(db));
   app.use("/api/home", createHomeRouter(db));

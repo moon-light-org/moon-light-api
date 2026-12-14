@@ -1,3 +1,4 @@
+import type { publications } from "./publications.js";
 import type {
   AdminLocationReport,
   CreateLocationInput,
@@ -48,6 +49,7 @@ export type PortalPage = {
 };
 
 export interface DbService {
+  publications: typeof publications;
   listPortalPage(list: PortalList, offset: number, size: number, pending: boolean, locationId?: number): Promise<PortalPage>;
   listActivity(userId: number, type: ActivityType, offset: number, limit: number): Promise<ActivityPage>;
   getOrCreateUser(input: CreateUserInput): Promise<UserProfile>;

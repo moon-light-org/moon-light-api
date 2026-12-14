@@ -1,3 +1,4 @@
+import { publicationRoutes } from "./publications.js";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Router } from "express";
 import jwt from "jsonwebtoken";
@@ -130,6 +131,7 @@ export function createPortalRouter(db: DbService) {
       }
     },
   );
+  router.use(publicationRoutes(db, true));
   router.use(createModerationRouter(db));
   return router;
 }

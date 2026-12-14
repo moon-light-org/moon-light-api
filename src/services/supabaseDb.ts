@@ -1,3 +1,4 @@
+import { publications } from "./publications.js";
 import { supabase, supabaseUrl } from "../lib/supabase.js";
 import type {
   AdminLocationReport,
@@ -328,6 +329,7 @@ function isUniqueNicknameViolation(error: unknown): boolean {
 }
 
 export class SupabaseDbService implements DbService {
+  readonly publications = publications;
   async listPortalPage(list: PortalList, offset: number, size: number, pending: boolean, locationId?: number): Promise<PortalPage> {
     const tables = {
       members: ["users", "id,nickname,role,created_at"],
