@@ -11,7 +11,7 @@ export type LocationCheckIn = {
 };
 
 export class CheckInError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code = "CHECK_IN_FAILED", readonly nextEligibleAt?: string) {
     super(message);
   }
 }

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { parseCreateUserInput } from "../../domain/validation.js";
-import type { DbService } from "../../services/db.js";
+import { activityTypes, type DbService } from "../../services/db.js";
 import {
   requireTelegramAuth,
   type TelegramAuthRequest,
@@ -9,6 +9,27 @@ import {
 export function createUsersRouter(db: DbService) {
   const router = Router();
   router.use(requireTelegramAuth);
+
+  router.get("/me/activity", async (req: TelegramAuthRequest, res) => {
+    const { type, offset = "0" } = req.query;
+    const selected = activityTypes.filter(key => type === undefined || key === type);
+    if (!selected.length || typeof offset !== "string" || !/^\d{1,8}$/.test(offset)) {
+      res.status(400).json({ error: "Invalid activity type or offset." });
+      return;
+    }
+    try {
+      const user = await db.getUserByTelegramId(req.telegram!.user.id);
+      if (!user) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
+      const sections = await Promise.all(selected.map(async key =>
+        [key, await db.listActivity(user.id, key, Number(offset), type ? 20 : 2)]));
+      res.set("Cache-Control", "private, no-store").json(Object.fromEntries(sections));
+    } catch {
+      res.status(500).json({ error: "Could not load your activities. Try again." });
+    }
+  });
 
   router.get("/me", async (req, res) => {
     try {

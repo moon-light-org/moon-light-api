@@ -204,10 +204,13 @@ export function createLocationsRouter(db: DbService) {
       });
       res.status(201).json(checkIn);
     } catch (error) {
+      if (error instanceof CheckInError) {
+        res.status(error.status).json({ error: error.message, code: error.code, nextEligibleAt: error.nextEligibleAt });
+        return;
+      }
       logRouteError("POST /:locationId/check-ins", error);
       const message = getErrorMessage(error, "Failed to check in");
-      const status = error instanceof CheckInError ? error.status
-        : /Invalid location id/.test(message) ? 400
+      const status = /Invalid location id/.test(message) ? 400
         : /User not found/i.test(message) ? 404 : 500;
       res.status(status).json({ error: message });
     }

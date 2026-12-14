@@ -13,7 +13,7 @@ import type {
   LocationReview,
   UserProfile,
 } from "../domain/types.js";
-import type { DbService, LocationQuery } from "./db.js";
+import type { ActivityPage, ActivityType, DbService, LocationQuery } from "./db.js";
 import { createDefaultNickname } from "../domain/userDefaults.js";
 import { CheckInError, checkInEligibility, type CheckInPosition, type LocationCheckIn } from "../domain/checkIn.js";
 import { categoryImageUrl } from "../domain/categoryImages.js";
@@ -328,6 +328,30 @@ function isUniqueNicknameViolation(error: unknown): boolean {
 }
 
 export class SupabaseDbService implements DbService {
+  async listActivity(userId: number, type: ActivityType, offset: number, limit: number): Promise<ActivityPage> {
+    const table = {
+      checkins: "location_checkins", reviews: "location_reviews",
+      location_reports: "location_reports", location_requests: "places",
+    }[type];
+    const submission = type === "location_requests";
+    const fields = submission ? "name,is_approved" :
+      "location:places!inner(id,name)" + (type === "reviews" ? ",rating,text" : type === "location_reports" ? ",text" : "");
+    const { data, count, error } = await supabase.from(table)
+      .select(`id,created_at,${fields}`, { count: "exact" })
+      .eq(submission ? "created_by_user_id" : "user_id", userId)
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(offset, offset + limit - 1)
+      .returns<(ActivityPage["items"][number] & { name: string; is_approved: boolean })[]>();
+    if (error) throw error;
+    const items = (data ?? []).map(({ id, created_at, location, name, is_approved, rating, text }) => ({
+      id, created_at, rating: rating ?? null, text: text ?? null,
+      location: submission ? { id, name } : location,
+      status: submission ? (is_approved ? "Approved" : "Pending review") :
+        type === "reviews" ? "Published" : type === "checkins" ? "Confirmed" : "Received",
+    }));
+    return { total: count ?? items.length, items };
+  }
+
   async getUserByTelegramId(telegramId: string): Promise<UserProfile | null> {
     return findUserByTelegramId(telegramId);
   }
@@ -762,10 +786,10 @@ export class SupabaseDbService implements DbService {
 
     const eligibility = checkInEligibility(input, { latitude, longitude });
     if (eligibility === "out_of_range") {
-      throw new CheckInError("You need to be within 100 m of this place to check in.", 422);
+      throw new CheckInError("You need to be within 100 m of this place to check in.", 422, "TOO_FAR");
     }
     if (eligibility === "uncertain") {
-      throw new CheckInError("Location accuracy is too low to confirm you are within 100 m. Try again.", 422);
+      throw new CheckInError("Location accuracy is too low to confirm you are within 100 m. Try again.", 422, "LOW_ACCURACY");
     }
 
     const { data, error } = await supabase.rpc("create_location_checkin", {
@@ -775,7 +799,7 @@ export class SupabaseDbService implements DbService {
     if (error) throw error;
     if (!data || typeof data !== "object") throw new Error("Invalid check-in response from database");
     if (data.status === "cooldown") {
-      throw new CheckInError(`You can check in to this place again after ${new Date(data.nextEligibleAt).toLocaleString()}.`, 409);
+      throw new CheckInError(`You can check in to this place again after ${new Date(data.nextEligibleAt).toLocaleString()}.`, 409, "COOLDOWN", data.nextEligibleAt);
     }
     if (data.status !== "ok" || typeof data.id !== "number" ||
         typeof data.checkedInAt !== "string" || typeof data.nextEligibleAt !== "string") {

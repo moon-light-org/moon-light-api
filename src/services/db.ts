@@ -25,7 +25,22 @@ export type LocationQuery = {
   limit?: number;
 };
 
+export const activityTypes = ["checkins", "reviews", "location_requests", "location_reports"] as const;
+export type ActivityType = typeof activityTypes[number];
+export type ActivityPage = {
+  total: number;
+  items: {
+    id: number;
+    created_at: string;
+    location: { id: number; name: string };
+    status: string;
+    text?: string | null;
+    rating?: number | null;
+  }[];
+};
+
 export interface DbService {
+  listActivity(userId: number, type: ActivityType, offset: number, limit: number): Promise<ActivityPage>;
   getOrCreateUser(input: CreateUserInput): Promise<UserProfile>;
   createUser(input: CreateUserInput): Promise<UserProfile>;
   getUserByTelegramId(telegramId: string): Promise<UserProfile | null>;
