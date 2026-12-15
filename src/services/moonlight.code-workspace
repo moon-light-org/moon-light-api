@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../backend-app"
+		},
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../moon-light-tma"
+		}
+	],
+	"settings": {}
+}
